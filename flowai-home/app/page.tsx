@@ -7,16 +7,16 @@ import LiveNowHighlight from './components/LiveNowHighlight';
 import LiveChannelsRow from './components/LiveChannelsRow';
 import TrendingBar from './components/TrendingBar';
 import ContinueWatching from './components/ContinueWatching';
-import RecommendedContent from './components/RecommendedContent';
+import CategoryRow from './components/CategoryRow';
 import ProfileBar from './components/ProfileBar';
 import { 
   MoodOption, 
   LiveContent, 
   WatchHistoryItem, 
-  RecommendedItem, 
   TrendingItem,
   ProfileResponse 
 } from '@/lib/types';
+import { ContentCategory } from '@/lib/utils/dynamic-categories';
 import { mockProfile, mockTrending } from '@/lib/utils/mock-data';
 
 export default function Home() {
@@ -30,7 +30,7 @@ export default function Home() {
   const [liveHighlight, setLiveHighlight] = useState<LiveContent | null>(null);
   const [liveChannels, setLiveChannels] = useState<LiveContent[]>([]);
   const [continueWatching, setContinueWatching] = useState<WatchHistoryItem[]>([]);
-  const [recommended, setRecommended] = useState<RecommendedItem[]>([]);
+  const [categories, setCategories] = useState<ContentCategory[]>([]);
   const [trending] = useState<TrendingItem>(mockTrending);
 
   // Load initial content with images
@@ -42,8 +42,8 @@ export default function Home() {
           const data = await response.json();
           setLiveHighlight(data.liveHighlight);
           setLiveChannels(data.liveChannels);
-          setRecommended(data.recommended);
           setContinueWatching(data.continueWatching);
+          setCategories(data.categories || []);
         }
       } catch (error) {
         console.error('Error loading content:', error);
@@ -74,8 +74,9 @@ export default function Home() {
 
         if (response.ok) {
           const data = await response.json();
-          setRecommended(data.recommended);
           setLiveChannels(data.liveChannels);
+          setContinueWatching(data.continueWatching);
+          setCategories(data.categories || []);
           if (data.liveHighlight) {
             setLiveHighlight(data.liveHighlight);
           }
@@ -95,7 +96,8 @@ export default function Home() {
         const data = await response.json();
         setLiveHighlight(data.liveHighlight);
         setLiveChannels(data.liveChannels);
-        setRecommended(data.recommended);
+        setContinueWatching(data.continueWatching);
+        setCategories(data.categories || []);
       }
     } catch (error) {
       console.error('Error reloading content:', error);
@@ -168,12 +170,10 @@ export default function Home() {
       {/* Continue Watching */}
       <ContinueWatching items={continueWatching} />
 
-      {/* Recommended Content */}
-      <RecommendedContent
-        items={recommended}
-        sectionTitle="Seleccionado para vos esta noche"
-        sectionSubtitle={`Basado en tu perfil · ${profile.favoriteGenres.slice(0, 3).join(', ').toLowerCase()}`}
-      />
+      {/* Dynamic Categories */}
+      {categories.map((category) => (
+        <CategoryRow key={category.id} category={category} />
+      ))}
 
       {/* Profile Bar */}
       <ProfileBar

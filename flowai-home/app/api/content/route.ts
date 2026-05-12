@@ -2,27 +2,29 @@ import { NextResponse } from 'next/server';
 import {
   getLiveHighlight,
   getLiveChannels,
-  getRecommendedContent,
   getMockContinueWatching,
 } from '@/lib/utils/catalog-loader';
 import { createImageDeduplicationService } from '@/lib/utils/image-deduplication';
+import { buildHomeCategories } from '@/lib/utils/dynamic-categories';
 
 /**
  * GET /api/content
  * Get initial content with real images from TMDB
  * Ensures no image is used twice on the page
+ * Returns dynamic categories based on available content
  */
 export async function GET() {
   try {
     // Create a deduplication service for this request
     const deduplicationService = createImageDeduplicationService();
 
-    // Fetch content in order of priority, passing the deduplication service
-    // This ensures each section gets unique images
+    // Fetch hero content first
     const liveHighlight = await getLiveHighlight(deduplicationService);
     const liveChannels = await getLiveChannels(5, deduplicationService);
     const continueWatching = await getMockContinueWatching(deduplicationService);
-    const recommended = await getRecommendedContent(5, deduplicationService);
+
+    // Build dynamic categories with remaining content
+    const categories = await buildHomeCategories(deduplicationService);
 
     return NextResponse.json({
       liveHighlight: liveHighlight || {
@@ -37,8 +39,8 @@ export async function GET() {
         isLive: false,
       },
       liveChannels,
-      recommended,
       continueWatching,
+      categories,
     });
   } catch (error) {
     console.error('Content API error:', error);

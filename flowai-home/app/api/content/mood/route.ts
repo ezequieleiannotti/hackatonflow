@@ -1,14 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
-  getRecommendedContentByMood,
-  getLiveChannelsByMood,
+  getMockContinueWatching,
 } from '@/lib/utils/catalog-loader';
 import { createImageDeduplicationService } from '@/lib/utils/image-deduplication';
+import { buildMoodCategories, getLiveByMoods, getLiveHighlightByMoods } from '@/lib/utils/dynamic-categories';
 
 /**
  * POST /api/content/mood
  * Get content filtered by mood with real images from TMDB
  * Ensures no image is used twice on the page
+ * Returns dynamic categories based on selected moods
  */
 export async function POST(request: NextRequest) {
   try {
@@ -25,32 +26,19 @@ export async function POST(request: NextRequest) {
     // Create a deduplication service for this request
     const deduplicationService = createImageDeduplicationService();
 
-    // Get content for all moods sequentially to ensure proper deduplication
-    const allContent: any[] = [];
-    const allLive: any[] = [];
+    // Fetch hero content filtered by mood
+    const liveHighlight = await getLiveHighlightByMoods(moodIds, deduplicationService);
+    const liveChannels = await getLiveByMoods(moodIds, 5, deduplicationService);
+    const continueWatching = await getMockContinueWatching(deduplicationService);
 
-    for (const moodId of moodIds) {
-      const content = await getRecommendedContentByMood(moodId, 10, deduplicationService);
-      const live = await getLiveChannelsByMood(moodId, 15, deduplicationService);
-      allContent.push(...content);
-      allLive.push(...live);
-    }
-
-    // Remove duplicates by id (shouldn't happen with deduplication, but just in case)
-    const uniqueContent = Array.from(
-      new Map(allContent.map(item => [item.id, item])).values()
-    );
-    const uniqueLive = Array.from(
-      new Map(allLive.map(item => [item.id, item])).values()
-    );
-
-    // Sort by match percentage
-    uniqueContent.sort((a, b) => (b.matchPercentage || 0) - (a.matchPercentage || 0));
+    // Build mood-specific categories
+    const categories = await buildMoodCategories(moodIds, deduplicationService);
 
     return NextResponse.json({
-      recommended: uniqueContent.slice(0, 10),
-      liveChannels: uniqueLive.slice(0, 15),
-      liveHighlight: uniqueLive[0] || null,
+      liveHighlight,
+      liveChannels,
+      continueWatching,
+      categories,
     });
   } catch (error) {
     console.error('Mood content API error:', error);
