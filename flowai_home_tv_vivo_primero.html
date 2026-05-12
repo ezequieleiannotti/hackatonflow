@@ -1,0 +1,204 @@
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+.fw{background:#0d0d0d;color:white;font-family:sans-serif;font-size:13px;}
+.nav{background:#111;padding:12px 24px;display:flex;align-items:center;gap:24px;border-bottom:1px solid #1a1a1a;}
+.logo{color:#00e5a0;font-weight:500;font-size:18px;}
+.ai-badge{background:#00e5a0;color:#000;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;margin-left:6px;}
+.nav-links{display:flex;gap:20px;font-size:13px;color:#666;}
+.nav-links span{color:white;border-bottom:2px solid #00e5a0;padding-bottom:2px;}
+.hero-ai{background:#0d1a14;padding:28px 24px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid #1a3a2a;}
+.greeting{font-size:20px;font-weight:500;color:#00e5a0;}
+.hero-sub{font-size:13px;color:#666;margin-bottom:8px;}
+.mpv-btn{background:#00e5a0;color:#000;border:none;padding:10px 24px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;margin-top:8px;width:100%;}
+.section{padding:16px 24px;}
+.sec-title{font-size:14px;font-weight:500;margin-bottom:4px;color:white;}
+.sec-sub{font-size:11px;color:#555;margin-bottom:10px;}
+.live-hero{background:#0d0d14;border:1px solid #1a2a3a;border-radius:10px;padding:16px;margin:0 24px 4px;display:flex;gap:16px;align-items:center;}
+.live-thumb{width:110px;height:70px;background:#0d1a2a;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;position:relative;}
+.live-dot{background:#e00;width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px;}
+.live-label{font-size:9px;color:white;background:#e00;padding:1px 6px;border-radius:3px;position:absolute;top:6px;right:6px;}
+.live-info{flex:1;}
+.live-title{font-size:16px;font-weight:500;margin-bottom:4px;}
+.live-why{font-size:11px;color:#00e5a0;margin-bottom:4px;}
+.live-meta{font-size:11px;color:#666;}
+.live-viewers{font-size:11px;color:#888;margin-top:4px;}
+.live-viewers b{color:#00e5a0;}
+.live-row{display:flex;gap:10px;overflow:hidden;}
+.live-card{min-width:130px;border-radius:8px;background:#111;flex-shrink:0;overflow:hidden;border:1px solid #1a1a1a;}
+.live-card-img{height:70px;background:#1a1a1a;display:flex;align-items:center;justify-content:center;position:relative;}
+.live-card-info{padding:6px 8px;}
+.live-card-name{font-size:11px;color:#ccc;margin-bottom:2px;}
+.live-card-prog{font-size:10px;color:#666;}
+.live-card-why{font-size:9px;color:#00e5a0;margin-top:2px;}
+.cards-row{display:flex;gap:10px;overflow:hidden;}
+.card{min-width:110px;border-radius:8px;overflow:hidden;background:#111;flex-shrink:0;border:1px solid #1a1a1a;}
+.card-img{height:65px;background:#1a1a1a;display:flex;align-items:center;justify-content:center;font-size:10px;color:#444;}
+.card-body{padding:6px 8px;}
+.card-title{font-size:11px;color:#ccc;margin-bottom:2px;}
+.card-why{font-size:10px;color:#00e5a0;}
+.context-bar{background:#0d1014;border:1px solid #2a1a1a;border-radius:8px;padding:10px 14px;display:flex;align-items:center;gap:10px;margin:12px 24px;}
+.profile-bar{background:#111;border:1px solid #1a1a1a;border-radius:8px;padding:12px 16px;margin:0 24px 16px;display:flex;align-items:center;gap:12px;}
+.profile-avatar{width:36px;height:36px;border-radius:50%;background:#0d2a1a;display:flex;align-items:center;justify-content:center;color:#00e5a0;font-weight:500;font-size:13px;border:1px solid #00e5a0;}
+.profile-info{flex:1;}
+.profile-name{font-size:13px;font-weight:500;}
+.profile-tags{font-size:10px;color:#666;margin-top:2px;}
+.profile-score{text-align:right;}
+.profile-score-num{font-size:16px;font-weight:500;color:#00e5a0;}
+.profile-score-label{font-size:9px;color:#555;}
+</style>
+
+<div class="fw">
+
+<div class="nav">
+  <div class="logo">● flow <span class="ai-badge">AI</span></div>
+  <div class="nav-links">
+    <span>Para vos</span>
+    <div>TV en vivo</div><div>Explorar</div><div>Kids</div>
+  </div>
+</div>
+
+<div class="hero-ai">
+  <div class="greeting">Buenas noches, Martín</div>
+  <div class="hero-sub">Son las 21:30. Esto es lo que está pasando ahora para vos.</div>
+  <button class="mpv-btn"><i class="ti ti-player-play" style="font-size:14px;vertical-align:-2px;margin-right:6px;" aria-hidden="true"></i>Modo Para Vos — reproducir ahora</button>
+</div>
+
+<div class="section" style="padding-bottom:8px;">
+  <div class="sec-title"><span class="live-dot"></span> TV en vivo — ahora para vos</div>
+  <div class="sec-sub">FlowAI seleccionó los canales que más mirás a esta hora</div>
+</div>
+
+<div class="live-hero">
+  <div class="live-thumb">
+    <div class="live-label">EN VIVO</div>
+    <i class="ti ti-ball-football" style="font-size:24px;color:#4a8aff;" aria-hidden="true"></i>
+  </div>
+  <div class="live-info">
+    <div class="live-title">River vs Boca — Final</div>
+    <div class="live-why">Porque seguís fútbol argentino todos los fines de semana</div>
+    <div class="live-meta">TyC Sports · Segundo tiempo · 67'</div>
+    <div class="live-viewers"><b>45.000</b> usuarios mirando ahora</div>
+  </div>
+</div>
+
+<div class="section" style="padding-top:12px;">
+  <div class="live-row">
+    <div class="live-card">
+      <div class="live-card-img" style="background:#1a0d0d;">
+        <div class="live-label" style="top:4px;right:4px;position:absolute;">EN VIVO</div>
+        <span style="font-size:12px;font-weight:700;color:#c00;">TN</span>
+      </div>
+      <div class="live-card-info">
+        <div class="live-card-name">TN Central</div>
+        <div class="live-card-prog">Noticias · 21:00 - 23:00</div>
+        <div class="live-card-why">Lo mirás 4 de 7 noches</div>
+      </div>
+    </div>
+    <div class="live-card">
+      <div class="live-card-img" style="background:#0d0d1a;">
+        <div class="live-label" style="top:4px;right:4px;position:absolute;">EN VIVO</div>
+        <span style="font-size:12px;font-weight:700;color:#c00;">ESPN</span>
+      </div>
+      <div class="live-card-info">
+        <div class="live-card-name">SportsCenter</div>
+        <div class="live-card-prog">Deportes · 21:00 - 22:00</div>
+        <div class="live-card-why">Post partido</div>
+      </div>
+    </div>
+    <div class="live-card">
+      <div class="live-card-img" style="background:#1a1a0d;">
+        <div class="live-label" style="top:4px;right:4px;position:absolute;">EN VIVO</div>
+        <span style="font-size:11px;font-weight:700;color:#aaa;">C5N</span>
+      </div>
+      <div class="live-card-info">
+        <div class="live-card-name">El noticiero</div>
+        <div class="live-card-prog">Noticias · 21:00 - 22:00</div>
+        <div class="live-card-why">Trending ahora</div>
+      </div>
+    </div>
+    <div class="live-card">
+      <div class="live-card-img" style="background:#0d1a0d;">
+        <span style="font-size:11px;font-weight:700;color:#aaa;">A24</span>
+      </div>
+      <div class="live-card-info">
+        <div class="live-card-name">Intratables</div>
+        <div class="live-card-prog">Debate · 21:00 - 23:00</div>
+        <div class="live-card-why">Popular en tu zona</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="context-bar">
+  <i class="ti ti-trending-up" style="color:#e00;font-size:16px;" aria-hidden="true"></i>
+  <div style="font-size:12px;color:#aaa;">Tendencia: <b style="color:#00e5a0;">El Resto Bien</b> — 12.000 usuarios mirando el estreno ahora</div>
+</div>
+
+<div class="section">
+  <div class="sec-title">Seguí viendo</div>
+  <div class="sec-sub">Donde lo dejaste</div>
+  <div class="cards-row">
+    <div class="card" style="border-color:#1a3a2a;">
+      <div class="card-img" style="background:#0d2a1a;position:relative;">
+        <div style="position:absolute;bottom:0;left:0;right:0;height:3px;background:#1a1a1a;"><div style="width:65%;height:100%;background:#00e5a0;"></div></div>
+        <i class="ti ti-music" style="font-size:16px;" aria-hidden="true"></i>
+      </div>
+      <div class="card-body"><div class="card-title">La Renga</div><div style="font-size:9px;color:#666;">40 min restantes</div></div>
+    </div>
+    <div class="card">
+      <div class="card-img" style="background:#1a1a1a;position:relative;">
+        <div style="position:absolute;bottom:0;left:0;right:0;height:3px;background:#1a1a1a;"><div style="width:30%;height:100%;background:#555;"></div></div>
+        <i class="ti ti-music" style="font-size:16px;" aria-hidden="true"></i>
+      </div>
+      <div class="card-body"><div class="card-title">Rolling Stones</div><div style="font-size:9px;color:#666;">37 min restantes</div></div>
+    </div>
+    <div class="card">
+      <div class="card-img" style="background:#1a1a1a;position:relative;">
+        <div style="position:absolute;bottom:0;left:0;right:0;height:3px;background:#1a1a1a;"><div style="width:15%;height:100%;background:#555;"></div></div>
+        <i class="ti ti-device-tv" style="font-size:16px;" aria-hidden="true"></i>
+      </div>
+      <div class="card-body"><div class="card-title">El Resto Bien</div><div style="font-size:9px;color:#666;">12 min restantes</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-title">Seleccionado para vos esta noche</div>
+  <div class="sec-sub">Basado en tu perfil · dramas, thrillers, documentales</div>
+  <div class="cards-row">
+    <div class="card">
+      <div class="card-img" style="background:#1a1a2e;"><i class="ti ti-device-tv" style="font-size:16px;" aria-hidden="true"></i></div>
+      <div class="card-body"><div class="card-title">Yellowstone</div><div class="card-why">98% para vos</div></div>
+    </div>
+    <div class="card">
+      <div class="card-img" style="background:#2a1a1a;"><i class="ti ti-device-tv" style="font-size:16px;" aria-hidden="true"></i></div>
+      <div class="card-body"><div class="card-title">The Last of Us</div><div class="card-why">Te va a enganchar</div></div>
+    </div>
+    <div class="card">
+      <div class="card-img" style="background:#1a2a1a;"><i class="ti ti-device-tv" style="font-size:16px;" aria-hidden="true"></i></div>
+      <div class="card-body"><div class="card-title">Succession</div><div class="card-why">Top en tu perfil</div></div>
+    </div>
+    <div class="card">
+      <div class="card-img" style="background:#2a1a2a;"><i class="ti ti-device-tv" style="font-size:16px;" aria-hidden="true"></i></div>
+      <div class="card-body"><div class="card-title">Ozark</div><div class="card-why">94% match</div></div>
+    </div>
+    <div class="card">
+      <div class="card-img" style="background:#1a2a2a;"><i class="ti ti-movie" style="font-size:16px;" aria-hidden="true"></i></div>
+      <div class="card-body"><div class="card-title">No Country</div><div class="card-why">Tu género</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="profile-bar">
+  <div class="profile-avatar">MA</div>
+  <div class="profile-info">
+    <div class="profile-name">Tu perfil FlowAI</div>
+    <div class="profile-tags">Fútbol · Noticias · Dramas · Thrillers · Documentales</div>
+  </div>
+  <div class="profile-score">
+    <div class="profile-score-num">87%</div>
+    <div class="profile-score-label">precisión</div>
+  </div>
+</div>
+
+</div>
