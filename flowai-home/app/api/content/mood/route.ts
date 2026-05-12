@@ -3,10 +3,12 @@ import {
   getRecommendedContentByMood,
   getLiveChannelsByMood,
 } from '@/lib/utils/catalog-loader';
+import { createImageDeduplicationService } from '@/lib/utils/image-deduplication';
 
 /**
  * POST /api/content/mood
  * Get content filtered by mood with real images from TMDB
+ * Ensures no image is used twice on the page
  */
 export async function POST(request: NextRequest) {
   try {
@@ -20,24 +22,21 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Get content for all moods in parallel
-    const contentPromises = moodIds.map(moodId => 
-      getRecommendedContentByMood(moodId, 10)
-    );
-    const livePromises = moodIds.map(moodId => 
-      getLiveChannelsByMood(moodId, 15) // Aumentado de 5 a 15
-    );
+    // Create a deduplication service for this request
+    const deduplicationService = createImageDeduplicationService();
 
-    const [contentResults, liveResults] = await Promise.all([
-      Promise.all(contentPromises),
-      Promise.all(livePromises),
-    ]);
+    // Get content for all moods sequentially to ensure proper deduplication
+    const allContent: any[] = [];
+    const allLive: any[] = [];
 
-    // Flatten and deduplicate results
-    const allContent = contentResults.flat();
-    const allLive = liveResults.flat();
+    for (const moodId of moodIds) {
+      const content = await getRecommendedContentByMood(moodId, 10, deduplicationService);
+      const live = await getLiveChannelsByMood(moodId, 15, deduplicationService);
+      allContent.push(...content);
+      allLive.push(...live);
+    }
 
-    // Remove duplicates by id
+    // Remove duplicates by id (shouldn't happen with deduplication, but just in case)
     const uniqueContent = Array.from(
       new Map(allContent.map(item => [item.id, item])).values()
     );
@@ -50,7 +49,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({
       recommended: uniqueContent.slice(0, 10),
-      liveChannels: uniqueLive.slice(0, 15), // Aumentado de 5 a 15
+      liveChannels: uniqueLive.slice(0, 15),
       liveHighlight: uniqueLive[0] || null,
     });
   } catch (error) {

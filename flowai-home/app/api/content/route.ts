@@ -5,20 +5,24 @@ import {
   getRecommendedContent,
   getMockContinueWatching,
 } from '@/lib/utils/catalog-loader';
+import { createImageDeduplicationService } from '@/lib/utils/image-deduplication';
 
 /**
  * GET /api/content
  * Get initial content with real images from TMDB
+ * Ensures no image is used twice on the page
  */
 export async function GET() {
   try {
-    // Fetch all content in parallel
-    const [liveHighlight, liveChannels, recommended, continueWatching] = await Promise.all([
-      getLiveHighlight(),
-      getLiveChannels(5),
-      getRecommendedContent(5),
-      getMockContinueWatching(),
-    ]);
+    // Create a deduplication service for this request
+    const deduplicationService = createImageDeduplicationService();
+
+    // Fetch content in order of priority, passing the deduplication service
+    // This ensures each section gets unique images
+    const liveHighlight = await getLiveHighlight(deduplicationService);
+    const liveChannels = await getLiveChannels(5, deduplicationService);
+    const continueWatching = await getMockContinueWatching(deduplicationService);
+    const recommended = await getRecommendedContent(5, deduplicationService);
 
     return NextResponse.json({
       liveHighlight: liveHighlight || {

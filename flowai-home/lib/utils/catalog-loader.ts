@@ -7,6 +7,7 @@ import catalogData from '../../../catalogo_flowIA.json';
 import { LiveContent, RecommendedItem, WatchHistoryItem } from '../types';
 import { getContentImage, getPlaceholderImage } from './image-service';
 import { getSportsEventImage, getChannelLogo } from './sports-image-service';
+import { ImageDeduplicationService } from './image-deduplication';
 
 // Catalog item interface matching the JSON structure
 export interface CatalogItem {
@@ -146,7 +147,10 @@ export function getCatalogItemsByMood(moodId: string): CatalogItem[] {
 /**
  * Convert catalog item to LiveContent
  */
-export async function catalogItemToLiveContent(item: CatalogItem): Promise<LiveContent> {
+export async function catalogItemToLiveContent(
+  item: CatalogItem, 
+  deduplicationService?: ImageDeduplicationService
+): Promise<LiveContent> {
   let imageUrl: string | null = null;
 
   // For live content, use sports-specific images
@@ -162,6 +166,13 @@ export async function catalogItemToLiveContent(item: CatalogItem): Promise<LiveC
     );
   }
 
+  const finalImageUrl = imageUrl || getPlaceholderImage('live', item.titulo);
+
+  // Mark as used if deduplication service is provided
+  if (deduplicationService) {
+    deduplicationService.markAsUsed(item.id, finalImageUrl);
+  }
+
   return {
     id: item.id,
     title: item.titulo,
@@ -173,7 +184,7 @@ export async function catalogItemToLiveContent(item: CatalogItem): Promise<LiveC
       : `${item.tipo_show} · ${item.duracion_exacta}`,
     viewerCount: item.popularidad * 100, // Convert popularity to viewer count
     explanation: `Porque te gusta ${item.genero[0]?.toLowerCase()}`,
-    thumbnailUrl: imageUrl || getPlaceholderImage('live', item.titulo),
+    thumbnailUrl: finalImageUrl,
     isLive: item.tipo === 'vivo',
   };
 }
@@ -181,7 +192,10 @@ export async function catalogItemToLiveContent(item: CatalogItem): Promise<LiveC
 /**
  * Convert catalog item to RecommendedItem
  */
-export async function catalogItemToRecommendedItem(item: CatalogItem): Promise<RecommendedItem> {
+export async function catalogItemToRecommendedItem(
+  item: CatalogItem,
+  deduplicationService?: ImageDeduplicationService
+): Promise<RecommendedItem> {
   const contentTypeMap: Record<string, 'movie' | 'series' | 'live' | 'documentary'> = {
     pelicula: item.genero.includes('Documental') ? 'documentary' : 'movie',
     episodio: 'series',
@@ -198,10 +212,17 @@ export async function catalogItemToRecommendedItem(item: CatalogItem): Promise<R
     item.tipo
   );
 
+  const finalImageUrl = imageUrl || getPlaceholderImage(contentType, item.titulo);
+
+  // Mark as used if deduplication service is provided
+  if (deduplicationService) {
+    deduplicationService.markAsUsed(item.id, finalImageUrl);
+  }
+
   return {
     id: item.id,
     title: item.titulo,
-    thumbnailUrl: imageUrl || getPlaceholderImage(contentType, item.titulo),
+    thumbnailUrl: finalImageUrl,
     explanation: `${item.popularidad}% para vos`,
     matchPercentage: item.popularidad,
     contentType,
@@ -211,63 +232,96 @@ export async function catalogItemToRecommendedItem(item: CatalogItem): Promise<R
 /**
  * Get live channels sorted by popularity
  */
-export async function getLiveChannels(limit: number = 5): Promise<LiveContent[]> {
+export async function getLiveChannels(
+  limit: number = 5,
+  deduplicationService?: ImageDeduplicationService
+): Promise<LiveContent[]> {
   const liveItems = getCatalogItemsByType('vivo');
   
   // Sort by popularity descending
   const sorted = liveItems.sort((a, b) => b.popularidad - a.popularidad);
   
+  // Filter out already used content if deduplication service is provided
+  const filtered = deduplicationService
+    ? sorted.filter(item => !deduplicationService.isContentUsed(item.id))
+    : sorted;
+  
   // Take top N and convert to LiveContent
-  const topItems = sorted.slice(0, limit);
-  return Promise.all(topItems.map(catalogItemToLiveContent));
+  const topItems = filtered.slice(0, limit);
+  return Promise.all(topItems.map(item => catalogItemToLiveContent(item, deduplicationService)));
 }
 
 /**
  * Get live highlight (most popular live content)
  */
-export async function getLiveHighlight(): Promise<LiveContent | null> {
+export async function getLiveHighlight(
+  deduplicationService?: ImageDeduplicationService
+): Promise<LiveContent | null> {
   const liveItems = getCatalogItemsByType('vivo');
   
   if (liveItems.length === 0) return null;
   
-  // Get most popular live item
-  const highlight = liveItems.reduce((prev, current) => 
-    current.popularidad > prev.popularidad ? current : prev
-  );
+  // Sort by popularity and filter out used content
+  const sorted = liveItems.sort((a, b) => b.popularidad - a.popularidad);
+  const filtered = deduplicationService
+    ? sorted.filter(item => !deduplicationService.isContentUsed(item.id))
+    : sorted;
   
-  return catalogItemToLiveContent(highlight);
+  if (filtered.length === 0) return null;
+  
+  // Get most popular available live item
+  const highlight = filtered[0];
+  
+  return catalogItemToLiveContent(highlight, deduplicationService);
 }
 
 /**
  * Get recommended content (movies and episodes)
  */
-export async function getRecommendedContent(limit: number = 5): Promise<RecommendedItem[]> {
+export async function getRecommendedContent(
+  limit: number = 5,
+  deduplicationService?: ImageDeduplicationService
+): Promise<RecommendedItem[]> {
   const movies = getCatalogItemsByType('pelicula');
   const episodes = getCatalogItemsByType('episodio');
   
   // Combine and sort by popularity
   const combined = [...movies, ...episodes].sort((a, b) => b.popularidad - a.popularidad);
   
+  // Filter out already used content if deduplication service is provided
+  const filtered = deduplicationService
+    ? combined.filter(item => !deduplicationService.isContentUsed(item.id))
+    : combined;
+  
   // Take top N and convert to RecommendedItem
-  const topItems = combined.slice(0, limit);
-  return Promise.all(topItems.map(catalogItemToRecommendedItem));
+  const topItems = filtered.slice(0, limit);
+  return Promise.all(topItems.map(item => catalogItemToRecommendedItem(item, deduplicationService)));
 }
 
 /**
  * Get recommended content by mood
  */
-export async function getRecommendedContentByMood(moodId: string, limit: number = 5): Promise<RecommendedItem[]> {
+export async function getRecommendedContentByMood(
+  moodId: string, 
+  limit: number = 5,
+  deduplicationService?: ImageDeduplicationService
+): Promise<RecommendedItem[]> {
   const items = getCatalogItemsByMood(moodId);
   
   // Filter to only movies and episodes
   const filtered = items.filter(item => item.tipo === 'pelicula' || item.tipo === 'episodio');
   
+  // Filter out already used content if deduplication service is provided
+  const deduplicated = deduplicationService
+    ? filtered.filter(item => !deduplicationService.isContentUsed(item.id))
+    : filtered;
+  
   // Sort by popularity
-  const sorted = filtered.sort((a, b) => b.popularidad - a.popularidad);
+  const sorted = deduplicated.sort((a, b) => b.popularidad - a.popularidad);
   
   // Take top N and convert to RecommendedItem
   const topItems = sorted.slice(0, limit);
-  const recommendations = await Promise.all(topItems.map(catalogItemToRecommendedItem));
+  const recommendations = await Promise.all(topItems.map(item => catalogItemToRecommendedItem(item, deduplicationService)));
   
   // Update explanation to mention the mood
   return recommendations.map(recommended => ({
@@ -279,18 +333,27 @@ export async function getRecommendedContentByMood(moodId: string, limit: number 
 /**
  * Get live channels by mood
  */
-export async function getLiveChannelsByMood(moodId: string, limit: number = 15): Promise<LiveContent[]> {
+export async function getLiveChannelsByMood(
+  moodId: string, 
+  limit: number = 15,
+  deduplicationService?: ImageDeduplicationService
+): Promise<LiveContent[]> {
   const items = getCatalogItemsByMood(moodId);
   
   // Filter to only live content
   const filtered = items.filter(item => item.tipo === 'vivo');
   
+  // Filter out already used content if deduplication service is provided
+  const deduplicated = deduplicationService
+    ? filtered.filter(item => !deduplicationService.isContentUsed(item.id))
+    : filtered;
+  
   // Sort by popularity
-  const sorted = filtered.sort((a, b) => b.popularidad - a.popularidad);
+  const sorted = deduplicated.sort((a, b) => b.popularidad - a.popularidad);
   
   // Take top N and convert to LiveContent
   const topItems = sorted.slice(0, limit);
-  const liveChannels = await Promise.all(topItems.map(catalogItemToLiveContent));
+  const liveChannels = await Promise.all(topItems.map(item => catalogItemToLiveContent(item, deduplicationService)));
   
   return liveChannels.map(live => ({
     ...live,
@@ -301,11 +364,18 @@ export async function getLiveChannelsByMood(moodId: string, limit: number = 15):
 /**
  * Get mock continue watching items (using catalog data)
  */
-export async function getMockContinueWatching(): Promise<WatchHistoryItem[]> {
+export async function getMockContinueWatching(
+  deduplicationService?: ImageDeduplicationService
+): Promise<WatchHistoryItem[]> {
   const items = getAllCatalogItems();
   
+  // Filter out already used content if deduplication service is provided
+  const availableItems = deduplicationService
+    ? items.filter(item => !deduplicationService.isContentUsed(item.id))
+    : items;
+  
   // Get 3 random items for continue watching
-  const shuffled = items.sort(() => 0.5 - Math.random());
+  const shuffled = availableItems.sort(() => 0.5 - Math.random());
   const selected = shuffled.slice(0, 3);
   
   const watchItems = await Promise.all(
@@ -323,11 +393,18 @@ export async function getMockContinueWatching(): Promise<WatchHistoryItem[]> {
         ? 'series' 
         : 'live';
 
+      const finalImageUrl = imageUrl || getPlaceholderImage(contentType as any, item.titulo);
+
+      // Mark as used if deduplication service is provided
+      if (deduplicationService) {
+        deduplicationService.markAsUsed(item.id, finalImageUrl);
+      }
+
       return {
         id: `watch-${item.id}`,
         contentId: item.id,
         title: item.titulo,
-        thumbnailUrl: imageUrl || getPlaceholderImage(contentType as any, item.titulo),
+        thumbnailUrl: finalImageUrl,
         progressPercentage: [65, 30, 15][index],
         remainingMinutes: [40, 37, 12][index],
         lastWatchedAt: new Date(),
