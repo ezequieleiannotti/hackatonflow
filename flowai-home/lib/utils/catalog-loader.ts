@@ -103,10 +103,39 @@ export const MOOD_TO_EMOTION_MAP: Record<string, string[]> = {
   
   // Actividades
   'true-story': ['informativo', 'inspirador', 'tenso'],
-  'music': ['inspirador', 'divertido'],
+  'music': ['inspirador'], // Solo inspirador, filtraremos por género también
   'binge': ['tenso', 'divertido', 'inspirador'],
   'quick': ['divertido', 'relajado'],
 };
+
+/**
+ * Map mood IDs to catalog genres (for additional filtering)
+ */
+export const MOOD_TO_GENRE_MAP: Record<string, string[]> = {
+  'music': ['Musica', 'Recital', 'Musical'],
+  'sports': ['Deportes', 'Fútbol', 'Tenis', 'Basketball'],
+  'true-story': ['Documental', 'Biografía'],
+};
+
+/**
+ * Get catalog items by mood (with genre filtering when applicable)
+ */
+export function getCatalogItemsByMood(moodId: string): CatalogItem[] {
+  const emotions = MOOD_TO_EMOTION_MAP[moodId] || [];
+  const genres = MOOD_TO_GENRE_MAP[moodId];
+  
+  // Filter by emotions
+  let items = getCatalogItemsByEmotions(emotions);
+  
+  // If mood has genre filter, apply it
+  if (genres && genres.length > 0) {
+    items = items.filter(item => 
+      item.genero.some(g => genres.some(mg => g.toLowerCase().includes(mg.toLowerCase())))
+    );
+  }
+  
+  return items;
+}
 
 /**
  * Get all catalog items
@@ -134,14 +163,6 @@ export function getCatalogItemsByEmotion(emotion: string): CatalogItem[] {
  */
 export function getCatalogItemsByEmotions(emotions: string[]): CatalogItem[] {
   return catalog.catalogo.filter(item => emotions.includes(item.emocion));
-}
-
-/**
- * Get catalog items by mood ID
- */
-export function getCatalogItemsByMood(moodId: string): CatalogItem[] {
-  const emotions = MOOD_TO_EMOTION_MAP[moodId] || [];
-  return getCatalogItemsByEmotions(emotions);
 }
 
 /**

@@ -111,7 +111,7 @@ export default function Home() {
           <div className="text-lg font-medium mb-2">
             <span className="text-flow-accent">● flow</span>
             <span className="bg-flow-accent text-black text-[10px] font-bold px-1.5 py-0.5 rounded-[10px] ml-1.5">
-              AI
+              Mood
             </span>
           </div>
           <div className="text-sm text-flow-gray-400">Cargando contenido...</div>
@@ -127,7 +127,7 @@ export default function Home() {
         <div className="text-lg font-medium">
           <span className="text-flow-accent">● flow</span>
           <span className="bg-flow-accent text-black text-[10px] font-bold px-1.5 py-0.5 rounded-[10px] ml-1.5">
-            AI
+            Mood
           </span>
         </div>
         <div className="flex gap-5 text-[13px] text-flow-gray-500">

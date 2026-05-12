@@ -28,9 +28,15 @@ const MOOD_TO_EMOTION_MAP = {
   
   // Actividades
   'true-story': ['informativo', 'inspirador', 'tenso'],
-  'music': ['inspirador', 'divertido'],
+  'music': ['inspirador'], // Solo inspirador, filtraremos por género también
   'binge': ['tenso', 'divertido', 'inspirador'],
   'quick': ['divertido', 'relajado'],
+};
+
+const MOOD_TO_GENRE_MAP = {
+  'music': ['Musica', 'Recital', 'Musical'],
+  'sports': ['Deportes', 'Fútbol', 'Tenis', 'Basketball'],
+  'true-story': ['Documental', 'Biografía'],
 };
 
 function verifyMoodMapping(moodId) {
@@ -46,9 +52,18 @@ function verifyMoodMapping(moodId) {
   console.log(`📋 Emociones mapeadas: ${emotions.join(', ')}`);
   
   // Filtrar contenido por emociones
-  const matchingContent = catalogData.catalogo.filter(item => 
+  let matchingContent = catalogData.catalogo.filter(item => 
     emotions.includes(item.emocion)
   );
+  
+  // Si el mood tiene filtro de género, aplicarlo
+  const genres = MOOD_TO_GENRE_MAP[moodId];
+  if (genres && genres.length > 0) {
+    console.log(`🎯 Géneros adicionales: ${genres.join(', ')}`);
+    matchingContent = matchingContent.filter(item =>
+      item.genero.some(g => genres.some(mg => g.toLowerCase().includes(mg.toLowerCase())))
+    );
+  }
   
   console.log(`\n📊 Total de items encontrados: ${matchingContent.length}`);
   
@@ -119,5 +134,8 @@ verifyMoodMapping('alta_intensidad');
 // Moods de comedia
 verifyMoodMapping('comedy');
 verifyMoodMapping('divertido');
+
+// Mood de música
+verifyMoodMapping('music');
 
 console.log('\n✅ Verificación completada');

@@ -368,13 +368,13 @@ export async function buildMoodCategories(
     categories.push({
       id: 'tv-en-vivo-mood',
       title: 'TV en vivo para tu mood',
-      subtitle: 'Canales que coinciden con tu estado de Ã¡nimo',
+      subtitle: 'Canales que coinciden con tu estado de ánimo',
       items: liveContent,
       type: 'live',
     });
   }
   
-  // 2. PelÃ­culas segÃºn mood
+  // 2. Películas según mood
   const movieItems = uniqueItems.filter(item => item.tipo === 'pelicula');
   const filteredMovies = deduplicationService
     ? movieItems.filter(item => !deduplicationService.isContentUsed(item.id))
@@ -389,14 +389,14 @@ export async function buildMoodCategories(
   if (movieContent.length > 0) {
     categories.push({
       id: 'peliculas-mood',
-      title: 'PelÃ­culas para tu mood',
-      subtitle: 'Las mejores pelÃ­culas segÃºn tu estado de Ã¡nimo',
+      title: 'Películas para tu mood',
+      subtitle: 'Las mejores películas según tu estado de ánimo',
       items: movieContent,
       type: 'movies',
     });
   }
   
-  // 3. Series segÃºn mood
+  // 3. Series según mood
   const episodeItems = uniqueItems.filter(item => item.tipo === 'episodio');
   
   // Group by series
@@ -428,41 +428,55 @@ export async function buildMoodCategories(
     categories.push({
       id: 'series-mood',
       title: 'Series para tu mood',
-      subtitle: 'Las mejores series segÃºn tu estado de Ã¡nimo',
+      subtitle: 'Las mejores series según tu estado de ánimo',
       items: seriesContent,
       type: 'series',
     });
   }
   
-  // 4. Top por gÃ©nero (si hay un gÃ©nero dominante)
-  const genreCounts = new Map<string, number>();
-  uniqueItems.forEach(item => {
-    item.genero.forEach(g => {
-      genreCounts.set(g, (genreCounts.get(g) || 0) + 1);
+  // 4. Top por mood específico (usando el nombre del mood)
+  // Mapeo de mood IDs a nombres amigables
+  const moodNames: Record<string, string> = {
+    'alta_intensidad': 'Alta Intensidad',
+    'relajado': 'Contenido Relajado',
+    'nostalgico': 'Clásicos',
+    'divertido': 'Comedia',
+    'tenso': 'Suspenso',
+    'romantico': 'Romance',
+    'inspirador': 'Inspirador',
+    'oscuro': 'Terror',
+    'informativo': 'Documentales',
+    'familiar': 'Familiar',
+    'action': 'Acción',
+    'comedy': 'Comedia',
+    'drama': 'Drama',
+    'horror': 'Terror',
+    'scifi': 'Ciencia Ficción',
+    'crime': 'Crimen',
+    'sports': 'Deportes',
+    'true-story': 'Historias Reales',
+    'music': 'Música',
+    'binge': 'Maratón',
+    'quick': 'Contenido Corto',
+  };
+  
+  // Usar el primer mood como categoría principal
+  const primaryMood = moodIds[0];
+  const moodName = moodNames[primaryMood] || primaryMood;
+  
+  // Obtener contenido mixto para esta categoría
+  const mixedContent = [...movieContent, ...seriesContent]
+    .sort((a, b) => (b.matchPercentage || 0) - (a.matchPercentage || 0))
+    .slice(0, 10);
+  
+  if (mixedContent.length > 0) {
+    categories.push({
+      id: `top-${primaryMood}`,
+      title: `Top ${moodName}`,
+      subtitle: `Lo mejor de ${moodName.toLowerCase()} para vos`,
+      items: mixedContent,
+      type: 'mixed',
     });
-  });
-  
-  // Get most common genre
-  let topGenre = '';
-  let maxCount = 0;
-  genreCounts.forEach((count, genre) => {
-    if (count > maxCount) {
-      maxCount = count;
-      topGenre = genre;
-    }
-  });
-  
-  if (topGenre && maxCount >= 5) {
-    const genreContent = await getContentByGenre(topGenre, 10, deduplicationService);
-    if (genreContent.length > 0) {
-      categories.push({
-        id: `top-${topGenre.toLowerCase()}`,
-        title: `Top ${topGenre}`,
-        subtitle: `Lo mejor de ${topGenre.toLowerCase()} para vos`,
-        items: genreContent,
-        type: 'mixed',
-      });
-    }
   }
   
   return categories;
